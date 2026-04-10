@@ -1,11 +1,9 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-
 const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 
 // 每日免费次数限制
 const DAILY_LIMIT = 5
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req, res) {
   // 只允许 POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
@@ -23,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'No image provided' })
     }
 
-    // 每日次数检查（前端传过来的计数，后端也做一次校验）
+    // 每日次数检查
     if (dailyCount >= DAILY_LIMIT) {
       return res.status(429).json({
         error: `今日免费次数已用完（${DAILY_LIMIT}次/天），明天再来吧！`,
