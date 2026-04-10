@@ -1,7 +1,7 @@
 const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 
 // 每日免费次数限制
-const DAILY_LIMIT = 5
+const DAILY_LIMIT = 2
 
 export default async function handler(req, res) {
   // 只允许 POST

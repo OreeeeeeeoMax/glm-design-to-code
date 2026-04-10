@@ -320,7 +320,7 @@ const useDemoImage = () => {
 }
 
 // 每日使用次数管理
-const DAILY_LIMIT = 5
+const DAILY_LIMIT = 2
 const getDailyCount = () => {
   const today = new Date().toISOString().slice(0, 10)
   const stored = localStorage.getItem('glm-dtc-daily')
