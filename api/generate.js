@@ -1,12 +1,35 @@
 const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 
-// 每日免费次数限制
 const DAILY_LIMIT = 2
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024 // 10MB
+
+// 服务端 IP 限流
+const ipCounts = new Map()
+function getTodayKey() {
+  const now = new Date()
+  // UTC+8
+  const utc8 = new Date(now.getTime() + 8 * 60 * 60 * 1000)
+  return utc8.toISOString().slice(0, 10)
+}
+function getClientIp(req) {
+  return req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
+}
+
+// 每天自动清理旧数据
+let currentDate = getTodayKey()
 
 export default async function handler(req, res) {
-  // 只允许 POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  // 校验请求来源
+  const referer = req.headers.referer || ''
+  const origin = req.headers.origin || ''
+  const allowedHosts = ['oreocolor.xyz', 'vercel.app', 'localhost']
+  const requestSource = referer || origin
+  if (requestSource && !allowedHosts.some(h => requestSource.includes(h))) {
+    return res.status(403).json({ error: 'Forbidden' })
   }
 
   const apiKey = process.env.ZHIPU_API_KEY
@@ -15,19 +38,32 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { image, dailyCount } = req.body
+    const { image } = req.body
 
     if (!image) {
       return res.status(400).json({ error: 'No image provided' })
     }
 
-    // 每日次数检查
-    if (dailyCount >= DAILY_LIMIT) {
+    // 限制图片大小
+    if (image.length > MAX_IMAGE_SIZE) {
+      return res.status(413).json({ error: '图片太大，请选择 7MB 以内的图片' })
+    }
+
+    // 服务端 IP 限流
+    const today = getTodayKey()
+    if (today !== currentDate) {
+      ipCounts.clear()
+      currentDate = today
+    }
+    const ip = getClientIp(req)
+    const count = (ipCounts.get(ip) || 0) + 1
+    if (count > DAILY_LIMIT) {
       return res.status(429).json({
         error: `今日免费次数已用完（${DAILY_LIMIT}次/天），明天再来吧！`,
         limitReached: true
       })
     }
+    ipCounts.set(ip, count)
 
     const systemPrompt = `你是一个专业的前端开发专家。用户会给你一张网站截图或设计稿，你需要：
 
