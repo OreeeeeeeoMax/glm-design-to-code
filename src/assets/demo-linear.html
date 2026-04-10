@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear – 复刻版 (GLM-5V-Turbo 生成)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: { 900: '#08090a', 800: '#0f1012', 700: '#161719', 600: '#1e1f22', 500: '#27282b' },
+            accent: { purple: '#5E6AD2', blue: '#4F8EF7', green: '#44B77C', yellow: '#E2B340', red: '#E25959' },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #08090a; color: #e5e7eb; overflow-x: hidden; }
+
+    /* 渐变文字 */
+    .gradient-text {
+      background: linear-gradient(135deg, #5E6AD2, #4F8EF7, #44B77C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* 网格背景 */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* 发光效果 */
+    .glow-purple { box-shadow: 0 0 40px rgba(94,106,210,0.15); }
+    .glow-blue { box-shadow: 0 0 30px rgba(79,142,247,0.12); }
+
+    /* 动画 */
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes pulse-glow { 0%,100%{opacity:.5} 50%{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1012; }
+    ::-webkit-scrollbar-thumb { background: #27282b; border-radius: 3px; }
+
+    /* Issue 卡片样式 */
+    .issue-card {
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .issue-card:hover {
+      border-color: rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      transform: translateY(-1px);
+    }
+
+    /* 导航栏毛玻璃 */
+    .nav-glass {
+      background: rgba(8,9,10,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* 代码块 */
+    .code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      background: rgba(255,255,255,0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 标签颜色 */
+    .label-bug { color: #E25959; background: rgba(226,89,89,0.1); }
+    .label-feature { color: #4F8EF7; background: rgba(79,142,247,0.1); }
+    .label-design { color: #E2B340; background: rgba(226,179,64,0.1); }
+    .label-ai { color: #44B77C; background: rgba(68,183,124,0.1); }
+    .label-perf { color: #9B8AF5; background: rgba(155,138,245,0.1); }
+  </style>
+</head>
+<body class="grid-bg">
+
+  <!-- ========== 导航栏 ========== -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-8">
+        <a href="#" class="flex items-center gap-2.5 group">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" class="transition-transform group-hover:scale-105">
+            <rect width="28" height="28" rx="6" fill="#5E6AD2"/>
+            <path d="M8 10h12M8 14h8M8 18h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="font-semibold text-white text-[15px]">Linear</span>
+        </a>
+
+        <!-- 导航链接 -->
+        <div class="hidden md:flex items-center gap-6">
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">产品</a>
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">解决方案</a>
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">客户</a>
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">定价</a>
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">文档</a>
+          <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Changelog</a>
+        </div>
+      </div>
+
+      <!-- 右侧按钮 -->
+      <div class="flex items-center gap-3">
+        <button class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-all">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          搜索
+          <span class="text-xs text-gray-600 ml-1 font-mono">⌘K</span>
+        </button>
+        <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors hidden sm:block">登录</a>
+        <a href="#" class="px-4 py-1.5 rounded-lg bg-white text-dark-900 text-sm font-medium hover:bg-gray-100 transition-colors">
+          免费开始
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== Hero 区域 ========== -->
+  <section class="relative pt-32 pb-20 px-6 overflow-hidden">
+    <!-- 背景装饰 -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-to-b from-accent-purple/10 via-accent-blue/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+      <!-- 徽章 -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 mb-8 animate-slide-up">
+        <span class="w-2 h-2 rounded-full bg-accent-green animate-pulse"></span>
+        <span class="text-sm text-gray-300">全新物种的产品工具</span>
+        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </div>
+
+      <!-- 主标题 -->
+      <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 tracking-tight animate-slide-up" style="animation-delay: 0.1s;">
+        The product development<br/>
+        <span class="gradient-text">system for teams and agents</span>
+      </h1>
+
+      <!-- 副标题 -->
+      <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed animate-slide-up" style="animation-delay: 0.2s;">
+        Purpose-built for modern teams with AI workflows at its core.<br class="hidden sm:block"/>
+        Linear sets a new standard for planning and building products.
+      </p>
+
+      <!-- CTA 按钮 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 animate-slide-up" style="animation-delay: 0.3s;">
+        <a href="#" class="group px-8 py-3.5 rounded-xl bg-white text-dark-900 font-semibold text-base hover:bg-gray-100 transition-all flex items-center gap-2 shadow-lg shadow-white/5">
+          开始使用 — 免费
+          <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#" class="px-8 py-3.5 rounded-xl bg-white/5 text-white font-medium text-base hover:bg-white/10 transition-all border border-white/10">
+          观看演示视频
+        </a>
+      </div>
+
+      <!-- 产品截图预览 -->
+      <div class="relative max-w-4xl mx-auto animate-slide-up glow-purple rounded-xl overflow-hidden border border-white/5" style="animation-delay: 0.4s;">
+        <div class="bg-dark-800 rounded-t-lg px-4 py-2.5 flex items-center gap-2 border-b border-white/5">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
+            <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
+            <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
+          </div>
+          <span class="text-xs text-gray-600 ml-2 font-mono">app.linear.app</span>
+        </div>
+        <div class="bg-gradient-to-br from-dark-800 to-dark-900 p-8 min-h-[380px] relative">
+          <!-- 模拟应用界面 -->
+          <div class="grid grid-cols-12 gap-4 h-full">
+            <!-- 左侧边栏 -->
+            <div class="col-span-3 space-y-3">
+              <div class="h-8 w-24 rounded-md bg-white/5"></div>
+              <div class="space-y-1.5">
+                <div class="h-7 rounded-md bg-accent-blue/15 text-accent-blue text-xs flex items-center px-2.5">收件箱</div>
+                <div class="h-7 rounded-md bg-white/3 text-gray-500 text-xs flex items-center px-2.5">我的问题</div>
+                <div class="h-7 rounded-md bg-white/3 text-gray-500 text-xs flex items-center px-2.5">活跃项目</div>
+              </div>
+              <div class="pt-4 border-t border-white/5 space-y-1.5">
+                <div class="h-7 rounded-md bg-white/3 text-gray-500 text-xs flex items-center px-2.5">ENG — 工程</div>
+                <div class="h-7 rounded-md bg-white/3 text-gray-500 text-xs flex items-center px-2.5">DES — 设计</div>
+                <div class="h-7 rounded-md bg-white/3 text-gray-500 text-xs flex items-center px-2.5">MKT — 营销</div>
+              </div>
+            </div>
+
+            <!-- 主内容区：Issue 列表 -->
+            <div class="col-span-9 space-y-3">
+              <!-- 表头 -->
+              <div class="flex items-center gap-3 pb-3 border-b border-white/5">
+                <div class="text-xs text-gray-500 font-medium">Issue</div>
+                <div class="text-xs text-gray-500 font-medium ml-auto">状态</div>
+                <div class="text-xs text-gray-500 font-medium">优先级</div>
+              </div>
+
+              <!-- Issue 卡片列表 -->
+              <div class="space-y-2">
+                <!-- Issue 1 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-bug flex items-center justify-center text-[10px] font-bold">B</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Reduce UI flicker during autonomy...</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">Bug</span>
+                      <span>ENG-926</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-yellow-500" title="In Progress"></span>
+                  </div>
+                </div>
+
+                <!-- Issue 2 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-feature flex items-center justify-center text-[10px] font-bold">F</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Add buffering for autonomy event streams</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">Feature</span>
+                      <span>ENG-927</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-blue-400" title="Todo"></span>
+                  </div>
+                </div>
+
+                <!-- Issue 3 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-bug flex items-center justify-center text-[10px] font-bold">B</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Reduce startup delay caused by vehicle sync</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">Bug</span>
+                      <span>ENG-928</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-yellow-500" title="In Progress"></span>
+                  </div>
+                </div>
+
+                <!-- Issue 4 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-design flex items-center justify-center text-[10px] font-bold">D</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Remove UI inconsistencies</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">Design</span>
+                      <span>ENG-2088</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-green-400" title="Done"></span>
+                  </div>
+                </div>
+
+                <!-- Issue 5 - AI 相关 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3 border-l-2 border-l-accent-purple">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-ai flex items-center justify-center text-[10px] font-bold">AI</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Upgrade to Claude Opus 4.5</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">AI</span>
+                      <span>ENG-1487</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-purple-400" title="Backlog"></span>
+                  </div>
+                </div>
+
+                <!-- Issue 6 -->
+                <div class="issue-card rounded-lg p-3 bg-white/[0.02] flex items-start gap-3">
+                  <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-5 h-5 rounded bg-label-perf flex items-center justify-center text-[10px] font-bold">P</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-gray-200 mb-1">Optimize load times</div>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="code-inline">Performance</span>
+                      <span>ENG-1487</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-blue-400" title="Todo"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 特性展示区 (3列) ========== -->
+  <section class="py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- 特性卡片 1: Built for purpose -->
+        <div class="group glass-effect rounded-2xl p-8 hover:border-white/10 transition-all duration-300">
+          <div class="mb-6">
+            <span class="text-xs text-gray-600 font-mono tracking-wider">FIG 0.2</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3 text-white group-hover:text-accent-blue transition-colors">Built for purpose</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Linear is shaped by the practices and principles of world-class product teams.
+            Every feature is designed with intention — no bloat, no noise.
+          </p>
+          <div class="mt-6 pt-6 border-t border-white/5">
+            <a href="#" class="text-sm text-accent-blue hover:text-accent-blue/80 flex items-center gap-1.5 group/link">
+              了解更多
+              <svg class="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 特性卡片 2: Powered by AI agents -->
+        <div class="group glass-effect rounded-2xl p-8 hover:border-white/10 transition-all duration-300">
+          <div class="mb-6">
+            <span class="text-xs text-gray-600 font-mono tracking-wider">FIG 0.3</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3 text-white group-hover:text-accent-purple transition-colors">Powered by AI agents</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Designed for workflows shared by humans and agents.
+            From drafting PRDs to pushing PRs — AI is a first-class citizen in your workflow.
+          </p>
+          <div class="mt-6 pt-6 border-t border-white/5">
+            <a href="#" class="text-sm text-accent-purple hover:text-accent-purple/80 flex items-center gap-1.5 group/link">
+              探索 AI 功能
+              <svg class="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 特性卡片 3: Designed for speed -->
+        <div class="group glass-effect rounded-2xl p-8 hover:border-white/10 transition-all duration-300">
+          <div class="mb-6">
+            <span class="text-xs text-gray-600 font-mono tracking-wider">FIG 0.4</span>
+          </div>
+          <h3 class="text-xl font-semibold mb-3 text-white group-hover:text-accent-green transition-colors">Designed for speed</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Reduces noise and restores momentum to help teams ship with high velocity and focus.
+            Keyboard-first, blazing fast, built for power users.
+          </p>
+          <div class="mt-6 pt-6 border-t border-white/5">
+            <a href="#" class="text-sm text-accent-green hover:text-accent-green/80 flex items-center gap-1.5 group/link">
+              体验速度
+              <svg class="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========== Code Review 展示区 ========== -->
+    <section class="py-20 px-6 border-t border-white/5">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Code Review,<br class="md:hidden"/><span class="gradient-text"> reimagined.</span></h2>
+          <p class="text-gray-400 max-w-xl mx-auto">Visual diffs, AI-powered reviews, and seamless collaboration — all in one place.</p>
+        </div>
+
+        <!-- 模拟代码对比界面 -->
+        <div class="glass-effect rounded-2xl overflow-hidden glow-blue">
+          <div class="bg-dark-800 px-4 py-2.5 flex items-center justify-between border-b border-white/5">
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-400 font-mono">src/components/DiffProvider.tsx</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] bg-accent-green/15 text-accent-green font-mono">+42 -18</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>main → feature/diff-improvements</span>
+            </div>
+          </div>
+          <div class="p-6 font-mono text-sm leading-relaxed overflow-x-auto">
+            <pre class="text-gray-300"><code><span class="text-purple-400">export const</span> <span class="text-blue-300">CodeReview</span> = () => {
+  <span class="text-purple-400">return</span> (
+    <span class="text-gray-500">&lt;<span class="text-red-400">Diff.Provider</span>&gt;</span>
+      <span class="text-gray-500">&lt;<span class="text-blue-300">Slow</span> /&gt;</span>
+      <span class="text-gray-500">&lt;<span class="text-blue-300">Fragmented</span> /&gt;</span>
+      <span class="text-gray-500">&lt;<span class="text-blue-300">HumanOnly</span> /&gt;</span>
+      <span class="text-green-400 bg-green-400/10 px-1 rounded">&lt;<span class="text-green-300">Frictionless</span> /&gt;</span>
+      <span class="text-green-400 bg-green-400/10 px-1 rounded">&lt;<span class="text-green-300">Integrated</span> /&gt;</span>
+      <span class="text-green-400 bg-green-400/10 px-1 rounded">&lt;<span class="text-green-300">AgentReady</span> /&gt;</span>
+    <span class="text-gray-500">&lt;/<span class="text-red-400">Diff.Provider</span>&gt;</span>
+  );
+};</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AI Agent 团队展示 ========== -->
+    <section class="py-20 px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Your AI teammates<br/><span class="gradient-text">are already here.</span></h2>
+        <p class="text-gray-400 max-w-xl mx-auto mb-12">Connect AI agents that work alongside your team — creating issues, reviewing code, and shipping features.</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Agent 卡片 -->
+          <div class="glass-effect rounded-xl p-4 text-center hover:border-accent-purple/30 transition-all group">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center text-lg font-bold text-white group-hover:scale-110 transition-transform">C</div>
+            <p class="text-sm font-medium text-white">CodexAgent</p>
+            <p class="text-[11px] text-gray-600 mt-1">OpenAI Codex</p>
+          </div>
+          <div class="glass-effect rounded-xl p-4 text-center hover:border-accent-blue/30 transition-all group">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-accent-blue to-accent-green flex items-center justify-center text-lg font-bold text-white group-hover:scale-110 transition-transform">S</div>
+            <p class="text-sm font-medium text-white">Steven</p>
+            <p class="text-[11px] text-gray-600 mt-1">Team Member</p>
+          </div>
+          <div class="glass-effect rounded-xl p-4 text-center hover:border-accent-green/30 transition-all group">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-accent-green to-accent-yellow flex items-center justify-center text-lg font-bold text-white group-hover:scale-110 transition-transform">E</div>
+            <p class="text-sm font-medium text-white">Ema</p>
+            <p class="text-[11px] text-gray-600 mt-1">Designer</p>
+          </div>
+          <div class="glass-effect rounded-xl p-4 text-center hover:border-accent-yellow/30 transition-all group">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-600 to-gray-800 flex items-center justify-center text-lg font-bold text-white group-hover:scale-110 transition-transform">GH</div>
+            <p class="text-sm font-medium text-white">Copilot</p>
+            <p class="text-[11px] text-gray-600 mt-1">GitHub Agent</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 日历 / Roadmap 展示 ========== -->
+    <section class="py-20 px-6 border-t border-white/5">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-2xl font-bold mb-8 text-center">Project Timeline</h2>
+
+        <div class="glass-effect rounded-2xl p-6 overflow-x-auto">
+          <!-- 迷你日历 + 项目卡片 -->
+          <div class="min-w-[600px]">
+            <!-- 日历头部 -->
+            <div class="grid grid-cols-7 gap-1 mb-4 text-center text-xs text-gray-600">
+              <div></div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            </div>
+            <!-- 日历行 -->
+            <div class="space-y-1">
+              <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                <div class="text-gray-700"></div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">27</div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">28</div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">29</div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">30</div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">31</div>
+                <div class="py-1.5 text-gray-500 hover:bg-white/5 rounded cursor-pointer">1</div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                <div class="text-gray-700 py-1">2</div>
+                <div class="py-1.5 text-gray-400 hover:bg-white/5 rounded cursor-pointer">3</div>
+                <div class="py-1.5 text-gray-400 hover:bg-white/5 rounded cursor-pointer">4</div>
+                <div class="py-1.5 text-gray-400 hover:bg-white/5 rounded cursor-pointer">5</div>
+                <div class="py-1.5 text-gray-400 hover:bg-white/5 rounded cursor-pointer">6</div>
+                <div class="py-1.5 text-white bg-accent-blue/20 rounded cursor-pointer font-medium">7</div>
+                <div class="py-1.5 text-gray-400 hover:bg-white/5 rounded cursor-pointer">8</div>
+              </div>
+            </div>
+
+            <!-- 项目状态卡片 -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-xl p-4 bg-white/[0.02] border border-white/5 hover:border-yellow-500/20 transition-all">
+                <div class="flex items-start justify-between mb-2">
+                  <span class="text-sm font-medium text-white">UI refresh</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-yellow-500/15 text-yellow-400 font-medium">At risk</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-3">By romain · 1 day ago</p>
+                <div class="w-full h-1.5 bg-dark-600 rounded-full overflow-hidden">
+                  <div class="h-full w-3/4 bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"></div>
+                </div>
+                <p class="text-[11px] text-gray-600 mt-2">iOS implementation mostly complete, Android updates WIP</p>
+              </div>
+
+              <div class="rounded-xl p-4 bg-white/[0.02] border border-white/5 hover:border-green-500/20 transition-all">
+                <div class="flex items-start justify-between mb-2">
+                  <span class="text-sm font-medium text-white">Tokyo launch</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-green-500/15 text-green-400 font-medium">On track</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-3">By julian · 3 hours ago</p>
+                <div class="w-full h-1.5 bg-dark-600 rounded-full overflow-hidden">
+                  <div class="h-full w-[90%] bg-gradient-to-r from-green-500 to-emerald-400 rounded-full"></div>
+                </div>
+                <p class="text-[11px] text-gray-600 mt-2">Localization completed, on track for early September launch</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CTA 区域 ========== -->
+    <section class="py-24 px-6 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-t from-accent-purple/5 via-transparent to-transparent pointer-events-none"></div>
+      <div class="max-w-3xl mx-auto text-center relative z-10">
+        <h2 class="text-3xl md:text-5xl font-bold mb-6 leading-tight">
+          Ship faster with<br/><span class="gradient-text">Linear & AI.</span>
+        </h2>
+        <p class="text-lg text-gray-400 mb-10 max-w-xl mx-auto">
+          Join thousands of teams already using Linear to build better products, faster.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#" class="group px-8 py-4 rounded-xl bg-white text-dark-900 font-semibold hover:bg-gray-100 transition-all shadow-lg shadow-white/10 flex items-center gap-2">
+            Get started for free
+            <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="#" class="px-8 py-4 rounded-xl text-white font-medium hover:bg-white/5 transition-all border border-white/10">
+            Talk to sales
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Footer ========== -->
+    <footer class="border-t border-white/5 py-12 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+          <div class="col-span-2">
+            <div class="flex items-center gap-2.5 mb-4">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect width="28" height="28" rx="6" fill="#5E6AD2"/>
+                <path d="M8 10h12M8 14h8M8 18h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="font-semibold text-white">Linear</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed max-w-xs">
+              The product development system for modern teams. Built for speed, powered by AI.
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-white mb-3">Product</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Features</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Integrations</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Pricing</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Changelog</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-white mb-3">Resources</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Documentation</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">API Reference</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Blog</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Community</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-white mb-3">Company</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li><a href="#" class="hover:text-gray-300 transition-colors">About</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Careers</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Privacy</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition-colors">Terms</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-gray-700">&copy; 2026 Linear Clone (Generated by GLM-5V-Turbo). All rights reserved.</p>
+          <div class="flex items-center gap-4 text-xs text-gray-700">
+            <a href="#" class="hover:text-gray-400 transition-colors">Status</a>
+            <a href="#" class="hover:text-gray-400 transition-colors">Security</a>
+            <a href="#" class="hover:text-gray-400 transition-colors">Twitter</a>
+            <a href="#" class="hover:text-gray-400 transition-colors">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </body>
+</html>
