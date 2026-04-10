@@ -130,36 +130,14 @@
             </div>
 
             <!-- 生成中动画 -->
-            <div v-else-if="isGenerating" class="flex flex-col items-center justify-center h-96 px-4">
-              <!-- 进度环 -->
-              <div class="relative w-24 h-24 mb-6">
-                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke-width="4" class="stroke-dark-500"/>
-                  <circle cx="50" cy="50" r="42" fill="none" stroke-width="4" stroke-linecap="round"
-                    class="transition-all duration-1000 ease-out"
-                    :class="progressColor"
-                    :stroke-dasharray="264"
-                    :stroke-dashoffset="264 - (264 * progress / 100)"
-                  />
-                </svg>
-                <div class="absolute inset-0 flex items-center justify-center">
-                  <span class="text-xl font-bold" :class="progressColor">{{ Math.round(progress) }}%</span>
-                </div>
+            <div v-else-if="isGenerating" class="flex flex-col items-center justify-center h-96">
+              <div class="relative w-16 h-16 mb-6">
+                <div class="absolute inset-0 rounded-full border-2 border-dark-500"></div>
+                <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-accent-blue animate-spin"></div>
+                <div class="absolute inset-2 rounded-full border-2 border-transparent border-t-accent-purple animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
               </div>
-
-              <!-- 进度条 -->
-              <div class="w-full max-w-xs mb-4">
-                <div class="h-1.5 rounded-full bg-dark-500 overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-1000 ease-out"
-                    :class="progressColor"
-                    :style="{ width: progress + '%' }"
-                  />
-                </div>
-              </div>
-
-              <p class="text-sm text-gray-300 mb-1">GLM-5V-Turbo 正在理解设计风格...</p>
-              <p class="text-xs text-gray-500 mb-1">{{ generatingStatus }}</p>
-              <p class="text-xs text-gray-600">预计剩余 {{ estimatedTime }}s</p>
+              <p class="text-sm text-gray-400 mb-2">GLM-5V-Turbo 正在理解设计风格...</p>
+              <p class="text-xs text-gray-600">{{ generatingStatus }}</p>
             </div>
 
             <!-- 预览模式 -->
@@ -288,7 +266,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import demoLinearPage from './assets/demo-linear.html?raw'
 
 // 状态管理
@@ -300,10 +278,6 @@ const isDragging = ref(false)
 const activeTab = ref('preview')
 const copied = ref(false)
 const generatingStatus = ref('正在连接 GLM-5V-Turbo...')
-const progress = ref(0)
-const estimatedTime = ref(30)
-const startTime = ref(0)
-const progressTimer = ref(null)
 const fileInput = ref(null)
 const demoIframe = ref(null)
 
@@ -364,13 +338,6 @@ const incrementDailyCount = () => {
 }
 const dailyCount = ref(getDailyCount())
 
-// 进度条颜色
-const progressColor = computed(() => {
-  if (progress.value < 30) return 'stroke-accent-blue text-accent-blue bg-accent-blue'
-  if (progress.value < 70) return 'stroke-accent-purple text-accent-purple bg-accent-purple'
-  return 'stroke-accent-green text-accent-green bg-accent-green'
-})
-
 // 错误提示
 const errorMessage = ref('')
 
@@ -384,45 +351,26 @@ const generateCode = async () => {
 
   isGenerating.value = true
   errorMessage.value = ''
-  progress.value = 0
-  startTime.value = Date.now()
+  generatingStatus.value = '正在连接 GLM-5V-Turbo...'
 
   const steps = [
-    { at: 0,  text: '正在连接 GLM-5V-Turbo...' },
-    { at: 8,  text: '正在理解设计风格...' },
-    { at: 20, text: '识别配色方案和排版调性...' },
-    { at: 35, text: '分析组件类型与布局结构...' },
-    { at: 55, text: '生成全新页面 HTML 结构...' },
-    { at: 75, text: '应用 Tailwind CSS 样式...' },
-    { at: 88, text: '优化响应式适配...' },
+    '正在连接 GLM-5V-Turbo...',
+    '正在理解设计风格...',
+    '识别配色方案和排版调性...',
+    '分析组件类型与布局结构...',
+    '生成全新页面 HTML 结构...',
+    '应用 Tailwind CSS 样式...',
+    '优化响应式适配...',
+    '即将完成...'
   ]
-  const estimatedTotal = 35 // 预估总秒数
 
-  // 平滑进度推进（基于时间）
-  progressTimer.value = setInterval(() => {
-    const elapsed = (Date.now() - startTime.value) / 1000
-    const remaining = Math.max(0, Math.ceil(estimatedTotal - elapsed))
-    estimatedTime.value = remaining
-
-    // 用 ease-out 曲线：前期快、后期慢，卡在 90%
-    if (elapsed < estimatedTotal * 0.7) {
-      // 前 70% 时间推进到 85%
-      progress.value = (elapsed / (estimatedTotal * 0.7)) * 85
-    } else {
-      // 后 30% 时间从 85% 缓慢到 92%
-      const extraElapsed = elapsed - estimatedTotal * 0.7
-      progress.value = 85 + (extraElapsed / (estimatedTotal * 0.3)) * 7
+  let stepIndex = 0
+  const stepTimer = setInterval(() => {
+    if (stepIndex < steps.length - 1) {
+      stepIndex++
+      generatingStatus.value = steps[stepIndex]
     }
-    progress.value = Math.min(progress.value, 92)
-
-    // 更新步骤文字
-    for (let i = steps.length - 1; i >= 0; i--) {
-      if (progress.value >= steps[i].at) {
-        generatingStatus.value = steps[i].text
-        break
-      }
-    }
-  }, 200)
+  }, 3000)
 
   try {
     const response = await fetch('/api/generate', {
@@ -434,7 +382,7 @@ const generateCode = async () => {
       })
     })
 
-    clearInterval(progressTimer.value)
+    clearInterval(stepTimer)
 
     if (!response.ok) {
       const data = await response.json()
@@ -443,36 +391,21 @@ const generateCode = async () => {
       } else {
         errorMessage.value = data.error || '生成失败，请稍后重试'
       }
-      progress.value = 0
       return
     }
-
-    // 完成动画
-    progress.value = 92
-    generatingStatus.value = '即将完成...'
-    await new Promise(r => setTimeout(r, 300))
-    progress.value = 96
-    await new Promise(r => setTimeout(r, 200))
-    progress.value = 100
-    await new Promise(r => setTimeout(r, 300))
 
     const data = await response.json()
     generatedCode.value = data.code
     activeTab.value = 'preview'
     dailyCount.value = incrementDailyCount()
   } catch (error) {
-    clearInterval(progressTimer.value)
+    clearInterval(stepTimer)
     errorMessage.value = '网络错误，请检查网络后重试'
-    progress.value = 0
     console.error('Generate error:', error)
   } finally {
     isGenerating.value = false
   }
 }
-
-onUnmounted(() => {
-  if (progressTimer.value) clearInterval(progressTimer.value)
-})
 
 // 复制代码
 const copyCode = async () => {
